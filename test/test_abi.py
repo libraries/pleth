@@ -1,6 +1,7 @@
 import io
-import pleth
 import random
+
+import pleth
 
 
 def test_function_selector():

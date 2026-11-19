@@ -1,10 +1,11 @@
 import json
+import typing
+
 import pleth.abi
 import pleth.config
 import pleth.core
 import pleth.denomination
 import pleth.rpc
-import typing
 
 
 class WalletTransactionAnalyzer:

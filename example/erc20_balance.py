@@ -1,4 +1,5 @@
 import argparse
+
 import pleth
 
 # Get erc20 balance by an address.

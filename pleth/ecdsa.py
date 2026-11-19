@@ -1,6 +1,7 @@
 import itertools
-import pleth.secp256k1
 import secrets
+
+import pleth.secp256k1
 
 
 def sign(prikey: pleth.secp256k1.Fr, m: pleth.secp256k1.Fr) -> tuple[pleth.secp256k1.Fr, pleth.secp256k1.Fr, int]:

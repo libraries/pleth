@@ -1,9 +1,11 @@
 import itertools
+import random
+import typing
+
+import requests
+
 import pleth.config
 import pleth.rate
-import random
-import requests
-import typing
 
 # Doc: https://ethereum.org/en/developers/docs/apis/json-rpc/
 

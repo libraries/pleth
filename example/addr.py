@@ -1,4 +1,5 @@
 import argparse
+
 import pleth
 
 # Calculate the address from a private key.

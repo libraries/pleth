@@ -1,4 +1,5 @@
 import argparse
+
 import pleth
 
 # Get the latest block and print out the transaction hash, sender, receiver and value(in ether).

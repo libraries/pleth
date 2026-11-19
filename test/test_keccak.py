@@ -1,6 +1,7 @@
 import hashlib
-import pleth.keccak
 import random
+
+import pleth.keccak
 
 
 def test_shake128():

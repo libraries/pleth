@@ -1,11 +1,12 @@
 import itertools
 import json
+import secrets
+
 import pleth.config
 import pleth.ecdsa
 import pleth.keccak
 import pleth.rlp
 import pleth.secp256k1
-import secrets
 
 
 def hash(data: bytearray) -> bytearray:

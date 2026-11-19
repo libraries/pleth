@@ -1,5 +1,6 @@
 import argparse
 import pathlib
+
 import pleth
 
 parser = argparse.ArgumentParser()

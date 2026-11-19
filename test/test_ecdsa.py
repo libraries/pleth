@@ -1,5 +1,6 @@
-import pleth
 import secrets
+
+import pleth
 
 
 def test_sign():

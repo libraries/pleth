@@ -1,4 +1,5 @@
 import argparse
+
 import pleth
 
 # Generate a random private key and check whplether there are assets under the private key.
