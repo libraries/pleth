@@ -45,7 +45,7 @@ def upgrade(url: str):
         'method': 'eth_chainId',
         'params': []
     }).json()['result'], 0)
-    develop.url = url
+    develop.rpc.url = url
 
 
 current = develop
