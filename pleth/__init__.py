@@ -1,6 +1,5 @@
 from . import abi
 from . import config
-from . import core
 from . import denomination
 from . import io
 from . import keccak
@@ -12,4 +11,5 @@ from . import rpc
 from . import secp256k1_ecdsa
 from . import secp256k1_key
 from . import secp256k1
+from . import transaction
 from . import wallet

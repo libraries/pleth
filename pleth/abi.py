@@ -1,7 +1,7 @@
 import io
 
-import pleth.core
 import pleth.io
+import pleth.transaction
 
 # The Contract Application Binary Interface (ABI) is the standard way to interact with contracts in the Ethereum
 # ecosystem, both from outside the blockchain and for contract-to-contract interaction. Data is encoded according to
@@ -13,7 +13,7 @@ import pleth.io
 
 def function_selector(name: str, args_type: list[str]) -> bytearray:
     s = name + '(' + ','.join(args_type) + ')'
-    return pleth.core.hash(bytearray(s.encode()))[:4]
+    return pleth.transaction.hash(bytearray(s.encode()))[:4]
 
 
 def argument_decoding(args_type: list, data: bytearray) -> list:

@@ -3,14 +3,14 @@ import typing
 
 import pleth.abi
 import pleth.config
-import pleth.core
 import pleth.denomination
 import pleth.rpc
 import pleth.secp256k1_key
+import pleth.transaction
 
 
 class WalletTransactionAnalyzer:
-    def __init__(self, tx: pleth.core.TxLegacy) -> None:
+    def __init__(self, tx: pleth.transaction.TxLegacy) -> None:
         self.tx = tx
 
     def analyze_gas_price(self) -> None:
@@ -61,13 +61,13 @@ class Wallet:
         gas_price = int(pleth.rpc.eth_gas_price(), 0)
         gas = pleth.config.current.gas_base_fee * 100
         value = 0
-        tx = pleth.core.TxLegacy(self.nonce(), gas_price, gas, None, value, data)
+        tx = pleth.transaction.TxLegacy(self.nonce(), gas_price, gas, None, value, data)
         return self.send(tx)
 
     def contract_exec(self, addr: bytearray, value: int, data: bytearray) -> bytearray:
         gas_price = int(pleth.rpc.eth_gas_price(), 0)
         gas = pleth.config.current.gas_base_fee * 100
-        tx = pleth.core.TxLegacy(self.nonce(), gas_price, gas, addr, value, data)
+        tx = pleth.transaction.TxLegacy(self.nonce(), gas_price, gas, addr, value, data)
         return self.send(tx)
 
     def erc20_balance(self, addr: bytearray) -> int:
@@ -117,7 +117,7 @@ class Wallet:
     def nonce(self) -> int:
         return int(pleth.rpc.eth_get_transaction_count(f'0x{self.addr.hex()}', 'pending'), 0)
 
-    def send(self, tx: pleth.core.TxLegacy) -> bytearray:
+    def send(self, tx: pleth.transaction.TxLegacy) -> bytearray:
         tx.sign(self.prikey)
         WalletTransactionAnalyzer(tx).analyze()
         hash = pleth.rpc.eth_send_raw_transaction(f'0x{tx.envelope().hex()}')
@@ -127,14 +127,14 @@ class Wallet:
     def transfer(self, addr: bytearray, value: int) -> bytearray:
         gas_price = int(pleth.rpc.eth_gas_price(), 0)
         gas = pleth.config.current.gas_base_fee
-        tx = pleth.core.TxLegacy(self.nonce(), gas_price, gas, addr, value, bytearray())
+        tx = pleth.transaction.TxLegacy(self.nonce(), gas_price, gas, addr, value, bytearray())
         return self.send(tx)
 
     def transfer_all(self, addr: bytearray) -> bytearray:
         gas_price = int(pleth.rpc.eth_gas_price(), 0)
         gas = pleth.config.current.gas_base_fee
         value = self.balance() - gas * gas_price
-        tx = pleth.core.TxLegacy(self.nonce(), gas_price, gas, addr, value, bytearray())
+        tx = pleth.transaction.TxLegacy(self.nonce(), gas_price, gas, addr, value, bytearray())
         return self.send(tx)
 
     @classmethod
