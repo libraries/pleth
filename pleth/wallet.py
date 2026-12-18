@@ -141,6 +141,6 @@ class Wallet:
     def view_only(cls, addr: bytearray) -> typing.Self:
         # View only wallet let you monitor a wallet's balance and activity but you can't send, swap, or sign
         # transactions.
-        wallet = cls(0)
+        wallet = cls(1)
         wallet.addr = addr
         return wallet

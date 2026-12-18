@@ -1,6 +1,7 @@
 import pathlib
 
 import pleth
+import pytest
 
 
 def test_balance():
@@ -74,3 +75,11 @@ def test_erc20_transfer_from():
     assert user.erc20_balance(addr) == 750000 * 10 ** 18
     assert hole.erc20_balance(addr) == 250000 * 10 ** 18
     assert user.erc20_allowance(addr, user.addr, hole.addr) == 250000 * 10 ** 18
+
+
+def test_view_only():
+    u0 = pleth.wallet.Wallet(1)
+    b0 = u0.balance()
+    u1 = pleth.wallet.Wallet.view_only(u0.addr)
+    b1 = u1.balance()
+    assert b0 == b1
