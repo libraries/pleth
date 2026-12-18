@@ -3,7 +3,7 @@ import json
 import secrets
 
 import pleth.config
-import pleth.ecdsa
+import pleth.secp256k1_ecdsa
 import pleth.keccak
 import pleth.rlp
 import pleth.secp256k1
@@ -40,7 +40,7 @@ class PriKey:
         assert len(data) == 32
         m = pleth.secp256k1.Fr(int.from_bytes(data))
         for _ in itertools.repeat(0):
-            r, s, v = pleth.ecdsa.sign(pleth.secp256k1.Fr(self.n), m)
+            r, s, v = pleth.secp256k1_ecdsa.sign(pleth.secp256k1.Fr(self.n), m)
             # https://ethereum.github.io/yellowpaper/paper.pdf, Appendix F. Signing Transactions.
             # We declare that an ECDSA signature is invalid unless all the following conditions are true:
             # 1) 0 < r < secp256k1n
@@ -358,7 +358,7 @@ class Text:
         r = pleth.secp256k1.Fr(int.from_bytes(sig[0x00:0x20]))
         s = pleth.secp256k1.Fr(int.from_bytes(sig[0x20:0x40]))
         v = (sig[0x40] - 27) % 4
-        return PubKey.pt_decode(pleth.ecdsa.pubkey(m, r, s, v))
+        return PubKey.pt_decode(pleth.secp256k1_ecdsa.pubkey(m, r, s, v))
 
     def sign(self, prikey: PriKey) -> bytearray:
         # Presents a plain text signature challenge to the user and returns the signed response.
