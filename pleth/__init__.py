@@ -4,6 +4,7 @@ from . import core
 from . import denomination
 from . import io
 from . import keccak
+from . import misc
 from . import objectdict
 from . import rate
 from . import rlp
