@@ -6,7 +6,7 @@ def test_eth_block_number():
 
 
 def test_eth_get_balance():
-    addr = pleth.core.PriKey(1).pubkey().addr()
+    addr = pleth.secp256k1_key.PriKey(1).pubkey().addr()
     coin = pleth.rpc.eth_get_balance(f'0x{addr.hex()}', 'latest')
     assert int(coin, 0) != 0
 
@@ -16,9 +16,9 @@ def test_eth_max_priority_fee_per_gas():
 
 
 def test_eth_send_raw_transaction_tx_access_list():
-    user_prikey = pleth.core.PriKey(1)
+    user_prikey = pleth.secp256k1_key.PriKey(1)
     user_addr = user_prikey.pubkey().addr()
-    hole_prikey = pleth.core.PriKey(2)
+    hole_prikey = pleth.secp256k1_key.PriKey(2)
     hole_addr = hole_prikey.pubkey().addr()
     tx = pleth.core.TxAccessList(
         int(pleth.rpc.eth_get_transaction_count(f'0x{user_addr.hex()}', 'pending'), 0),
@@ -37,9 +37,9 @@ def test_eth_send_raw_transaction_tx_access_list():
 
 
 def test_eth_send_raw_transaction_tx_dynamic_fee():
-    user_prikey = pleth.core.PriKey(1)
+    user_prikey = pleth.secp256k1_key.PriKey(1)
     user_addr = user_prikey.pubkey().addr()
-    hole_prikey = pleth.core.PriKey(2)
+    hole_prikey = pleth.secp256k1_key.PriKey(2)
     hole_addr = hole_prikey.pubkey().addr()
     gas_tip_cap = int(pleth.rpc.eth_max_priority_fee_per_gas(), 0)
     gas_pre = int(pleth.rpc.eth_get_block_by_number('latest')['baseFeePerGas'], 0)
@@ -62,9 +62,9 @@ def test_eth_send_raw_transaction_tx_dynamic_fee():
 
 
 def test_eth_send_raw_transaction_tx_legacy():
-    user_prikey = pleth.core.PriKey(1)
+    user_prikey = pleth.secp256k1_key.PriKey(1)
     user_addr = user_prikey.pubkey().addr()
-    hole_prikey = pleth.core.PriKey(2)
+    hole_prikey = pleth.secp256k1_key.PriKey(2)
     hole_addr = hole_prikey.pubkey().addr()
     tx = pleth.core.TxLegacy(
         int(pleth.rpc.eth_get_transaction_count(f'0x{user_addr.hex()}', 'pending'), 0),

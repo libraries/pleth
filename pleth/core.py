@@ -1,97 +1,15 @@
-import itertools
 import json
-import secrets
 
 import pleth.config
 import pleth.secp256k1_ecdsa
 import pleth.keccak
 import pleth.rlp
 import pleth.secp256k1
+import pleth.secp256k1_key
 
 
 def hash(data: bytearray) -> bytearray:
     return pleth.keccak.hash(data)
-
-
-class PriKey:
-    def __init__(self, n: int) -> None:
-        self.n = n
-
-    def __eq__(self, other) -> bool:
-        return self.n == other.n
-
-    def __repr__(self) -> str:
-        return json.dumps(self.json())
-
-    def json(self) -> dict[str, str]:
-        return {
-            'n': f'{self.n:064x}',
-        }
-
-    def pubkey(self) -> PubKey:
-        pubkey = pleth.secp256k1.G * pleth.secp256k1.Fr(self.n)
-        return PubKey(pubkey.x.n, pubkey.y.n)
-
-    @classmethod
-    def random(cls) -> PriKey:
-        return PriKey(max(1, secrets.randbelow(pleth.secp256k1.N)))
-
-    def sign(self, data: bytearray) -> bytearray:
-        assert len(data) == 32
-        m = pleth.secp256k1.Fr(int.from_bytes(data))
-        for _ in itertools.repeat(0):
-            r, s, v = pleth.secp256k1_ecdsa.sign(pleth.secp256k1.Fr(self.n), m)
-            # https://ethereum.github.io/yellowpaper/paper.pdf, Appendix F. Signing Transactions.
-            # We declare that an ECDSA signature is invalid unless all the following conditions are true:
-            # 1) 0 < r < secp256k1n
-            # 2) 0 < s < secp256k1n / 2 + 1
-            # 3) v ∈ {0, 1}
-            # There is only a small probability that v will get 2 and 3.
-            if v > 1:
-                continue
-            # Here we adjust the sign of s.
-            # Doc: https://ethereum.stackexchange.com/questions/55245/why-is-s-in-transaction-signature-limited-to-n-21
-            if s.n * 2 >= pleth.secp256k1.N:
-                s = -s
-                v = 1 - v
-            return bytearray(r.n.to_bytes(32)) + bytearray(s.n.to_bytes(32)) + bytearray([v])
-        raise Exception
-
-
-class PubKey:
-    def __init__(self, x: int, y: int) -> None:
-        # The public key must be on the curve.
-        _ = pleth.secp256k1.Pt(pleth.secp256k1.Fq(x), pleth.secp256k1.Fq(y))
-        self.x = x
-        self.y = y
-
-    def __eq__(self, other) -> bool:
-        return all([
-            self.x == other.x,
-            self.y == other.y,
-        ])
-
-    def __repr__(self) -> str:
-        return json.dumps(self.json())
-
-    def addr(self) -> bytearray:
-        b = bytearray()
-        b.extend(self.x.to_bytes(32))
-        b.extend(self.y.to_bytes(32))
-        return hash(b)[12:]
-
-    def json(self) -> dict[str, str]:
-        return {
-            'x': f'{self.x:064x}',
-            'y': f'{self.y:064x}'
-        }
-
-    def pt(self) -> pleth.secp256k1.Pt:
-        return pleth.secp256k1.Pt(pleth.secp256k1.Fq(self.x), pleth.secp256k1.Fq(self.y))
-
-    @classmethod
-    def pt_decode(cls, data: pleth.secp256k1.Pt) -> PubKey:
-        return PubKey(data.x.n, data.y.n)
 
 
 class TxLegacy:
@@ -152,7 +70,7 @@ class TxLegacy:
             's': self.s,
         }
 
-    def sign(self, prikey: PriKey) -> None:
+    def sign(self, prikey: pleth.secp256k1_key.PriKey) -> None:
         # EIP-155: https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md
         sign = prikey.sign(hash(pleth.rlp.encode([
             self.nonce,
@@ -234,7 +152,7 @@ class TxAccessList:
             's': self.s,
         }
 
-    def sign(self, prikey: PriKey) -> None:
+    def sign(self, prikey: pleth.secp256k1_key.PriKey) -> None:
         sign = prikey.sign(hash(bytearray([0x01]) + pleth.rlp.encode([
             self.chain_id,
             self.nonce,
@@ -321,7 +239,7 @@ class TxDynamicFee:
             's': self.s,
         }
 
-    def sign(self, prikey: PriKey) -> None:
+    def sign(self, prikey: pleth.secp256k1_key.PriKey) -> None:
         sign = prikey.sign(hash(bytearray([0x02]) + pleth.rlp.encode([
             self.chain_id,
             self.nonce,
@@ -351,16 +269,16 @@ class Text:
         data = '\x19Ethereum Signed Message:\n'
         data += str(len(self.data))
         data += self.data
-        return pleth.core.hash(bytearray(data.encode()))
+        return hash(bytearray(data.encode()))
 
-    def pubkey(self, sig: bytearray) -> PubKey:
+    def pubkey(self, sig: bytearray) -> pleth.secp256k1_key.PubKey:
         m = pleth.secp256k1.Fr(int.from_bytes(self.hash()))
         r = pleth.secp256k1.Fr(int.from_bytes(sig[0x00:0x20]))
         s = pleth.secp256k1.Fr(int.from_bytes(sig[0x20:0x40]))
         v = (sig[0x40] - 27) % 4
-        return PubKey.pt_decode(pleth.secp256k1_ecdsa.pubkey(m, r, s, v))
+        return pleth.secp256k1_key.PubKey.ec_decode(pleth.secp256k1_ecdsa.pubkey(m, r, s, v))
 
-    def sign(self, prikey: PriKey) -> bytearray:
+    def sign(self, prikey: pleth.secp256k1_key.PriKey) -> bytearray:
         # Presents a plain text signature challenge to the user and returns the signed response.
         sig = prikey.sign(self.hash())
         sig[0x40] += 27

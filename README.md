@@ -16,12 +16,12 @@ $ python -m pip install --editable .
 
 By default, pleth is configured on the develop. To switch networks, use `pleth.config.current = pleth.config.mainnet`.
 
-**example/addr.py**
+**example/address.py**
 
 Calculate the address from a private key.
 
 ```sh
-$ python example/addr.py --prikey 0x1
+$ python example/address.py --prikey 0x1
 
 # 0x7e5f4552091a69125d5dfcb7b8c2659029395bdf
 ```

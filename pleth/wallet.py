@@ -6,6 +6,7 @@ import pleth.config
 import pleth.core
 import pleth.denomination
 import pleth.rpc
+import pleth.secp256k1_key
 
 
 class WalletTransactionAnalyzer:
@@ -22,7 +23,7 @@ class WalletTransactionAnalyzer:
 
 class Wallet:
     def __init__(self, prikey: int) -> None:
-        self.prikey = pleth.core.PriKey(prikey)
+        self.prikey = pleth.secp256k1_key.PriKey(prikey)
         self.pubkey = self.prikey.pubkey()
         self.addr = self.pubkey.addr()
 
